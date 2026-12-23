@@ -1,0 +1,25 @@
+Imágenes del indicador de Gear (tema One Piece)
+================================================
+
+Pon aquí una imagen por cada Gear y el panel las usará junto al % de CPU
+en lugar del sombrero animado:
+
+  gear1.png   gear2.png   gear3.png   gear4.png   gear5.png
+
+Formatos admitidos (por orden de preferencia): .gif  .png  .webp  .svg
+- Los GIF animados se reproducen.
+- Mejor con fondo transparente y formato cuadrado (p. ej. 256x256).
+- Puedes poner solo algunas: los Gear sin imagen siguen usando el sombrero.
+
+Tras añadirlas, recarga la página en el móvil.
+
+Quitar el fondo automáticamente
+-------------------------------
+Si tus GIF tienen fondo liso (oscuro o blanco), deja los originales en
+icons/gears/originales/gear1.gif … gear5.gif y ejecuta desde la carpeta hub:
+
+  python3 scripts/gears-strip-bg.py web/icons/gears/originales web/icons/gears
+
+Genera gear1.webp … gear5.webp con fondo transparente, recortados y todos con
+el mismo tamaño y los pies alineados (así no hay saltos al cambiar de Gear).
+El panel prefiere .webp antes que .gif.

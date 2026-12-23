@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+.service/
+
+# Imágenes de personajes de cada usuario (pueden tener derechos de autor): no se versionan
+web/icons/gears/*
+!web/icons/gears/LEEME.txt

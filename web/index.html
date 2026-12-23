@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="color-scheme" content="dark">
+  <title>Hub</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="stylesheet" href="/styles.css">
+  <script>
+    // Aplica el tema antes de pintar para que no haya parpadeo.
+    try { if (localStorage.getItem('theme') !== 'classic') document.documentElement.className = 'op'; }
+    catch (e) { document.documentElement.className = 'op'; }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <div class="sea op-only" aria-hidden="true"><i></i><i></i></div>
+    <header class="top">
+      <div class="menu">
+        <button id="menuBtn" class="menu-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Menú"><span class="classic-only">☰</span><svg class="helm op-only" viewBox="0 0 48 48" aria-hidden="true"><g stroke="currentColor" stroke-width="3.2" stroke-linecap="round" fill="none"><circle cx="24" cy="24" r="12.5"/><path d="M24 3v42M3 24h42M9.2 9.2l29.6 29.6M38.8 9.2L9.2 38.8"/></g><circle cx="24" cy="24" r="4" fill="currentColor"/></svg></button>
+        <div id="menuPanel" class="menu-panel hidden" role="menu">
+          <button id="btnBurn" type="button" role="menuitemcheckbox">Anti burn-in</button>
+          <button id="btnDim" type="button" role="menuitemcheckbox">Atenuar</button>
+          <button id="btnTheme" type="button" role="menuitemcheckbox">Tema One Piece</button>
+          <button id="btnFull" type="button" role="menuitem">Pantalla completa</button>
+          <button id="btnQr" type="button" role="menuitem">Abrir en el móvil (QR)</button>
+        </div>
+      </div>
+      <div class="host">
+        <span class="hostline"><svg class="hat op-only" viewBox="0 0 64 40" aria-hidden="true"><ellipse cx="32" cy="30" rx="30" ry="8" fill="#e9c46a" stroke="#a77b32" stroke-width="1.5"/><path d="M14 29C14 9 50 9 50 29Z" fill="#f4d58d" stroke="#a77b32" stroke-width="1.2"/><path d="M14.6 23.5C21 21.6 43 21.6 49.4 23.5L49.8 28.4C43 26.6 21 26.6 14.2 28.4Z" fill="#d62828"/></svg><span id="hostname">—</span></span>
+        <span id="hostmeta" class="muted"></span>
+      </div>
+      <div class="clock"><span id="clock">--:--</span><span id="date" class="muted"></span></div>
+      <div class="chips">
+        <span id="uptime" class="chip" title="Tiempo encendido">⏱ —</span>
+        <span id="battery" class="chip hidden"></span>
+        <span id="conn" class="conn" data-state="connecting"><i></i><b>Conectando…</b></span>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="card c-cpu">
+        <div class="label">CPU <span class="op-tag">Haki</span><span id="gear" class="gear op-only">Gear 1</span></div>
+        <div class="cpu-row">
+          <div class="big" id="cpuVal">--<small>%</small></div>
+          <div id="gearArt" class="gear-art op-only" data-gear="0" aria-hidden="true"></div>
+        </div>
+        <canvas class="spark" id="cpuSpark"></canvas>
+        <div class="cores" id="cores"></div>
+      </section>
+
+      <section class="card c-ram">
+        <div class="label">RAM <span class="op-tag">Bodega</span></div>
+        <div class="big" id="ramVal">--<small>%</small></div>
+        <div class="sub" id="ramSub">— / — GB</div>
+        <canvas class="spark" id="ramSpark"></canvas>
+      </section>
+
+      <section class="card c-net">
+        <div class="label">Red <span class="op-tag">Den Den Mushi</span><span id="iface" class="muted classic-only"></span></div>
+        <div class="netrow down"><span class="arrow">↓</span><span class="mid" id="rxVal">--</span><small id="rxUnit"></small></div>
+        <div class="netrow up"><span class="arrow">↑</span><span class="mid" id="txVal">--</span><small id="txUnit"></small></div>
+        <canvas class="spark" id="netSpark"></canvas>
+      </section>
+
+      <section class="card c-sys">
+        <div class="sysrow">
+          <span class="label">Disco <span class="op-tag">Tesoro</span></span>
+          <span class="val" id="diskVal">--%</span>
+        </div>
+        <div class="bar"><b id="diskBar"></b></div>
+        <div class="sub small" id="diskSub">—</div>
+        <div class="pair">
+          <div><span class="label">Temp</span><span class="val" id="tempVal">n/d</span></div>
+          <div><span class="label">GPU</span><span class="val" id="gpuVal">n/d</span></div>
+        </div>
+      </section>
+
+      <section class="card c-procs">
+        <div class="label"><span class="classic-only">Top procesos · CPU</span><span class="op-only wanted">Se busca <em>· CPU</em><small>Vivo o muerto</small></span></div>
+        <ol class="procs" id="procsCpu"></ol>
+      </section>
+      <section class="card c-procs">
+        <div class="label"><span class="classic-only">Top procesos · RAM</span><span class="op-only wanted">Se busca <em>· RAM</em><small>Vivo o muerto</small></span></div>
+        <ol class="procs" id="procsMem"></ol>
+      </section>
+    </main>
+  </div>
+
+  <div id="qrModal" class="qr-modal hidden" role="dialog" aria-label="Abrir en el móvil">
+    <div class="qr-card">
+      <img id="qrImg" alt="Código QR de la dirección del panel">
+      <div class="qr-info">
+        <div class="label">Abrir en el móvil</div>
+        <div id="qrUrl" class="qr-url">—</div>
+        <div id="qrHint" class="sub small">Escanéalo con la cámara del móvil (misma wifi).</div>
+        <div id="qrOthers" class="sub small"></div>
+        <button id="qrClose" type="button">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="rotate">↻ Gira el móvil a horizontal</div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
