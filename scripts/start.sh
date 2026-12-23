@@ -75,7 +75,7 @@ fi
 # --- Android por USB ------------------------------------------------------
 # Números de serie ya atendidos (navegador abierto / aviso mostrado). El `while read` corre
 # en un subshell, así que el estado se guarda en un fichero temporal.
-STATE_FILE="$(mktemp -t hub-adb)"
+STATE_FILE="$(mktemp "${TMPDIR:-/tmp}/hub-adb.XXXXXX")"  # sintaxis válida en macOS y Linux
 
 setup_devices() {
   local serial status
