@@ -52,10 +52,33 @@ frontend con `hubAction('id')` (el token se lee de `localStorage.hubToken`).
   Si instalas una herramienta que la imprima (por ejemplo `smctemp`), configúrala así:
   `HUB_TEMP_CMD="smctemp -c" ./scripts/start.sh`.
 
-## Inicio automático (macOS)
+## Requisitos
+
+- **Node.js 20 o superior** (en Ubuntu, mejor vía NodeSource o `nvm`: el de `apt` suele ser antiguo).
+- `curl`.
+- Opcional, para USB: `adb` (macOS: `brew install android-platform-tools` · Ubuntu: `sudo apt install adb`).
+- Linux con cortafuegos y modo LAN: `sudo ufw allow 3000/tcp`.
+- Linux, temperatura: si sale `n/d`, instala `lm-sensors`. GPU: solo NVIDIA (`nvidia-smi`).
+
+## Servicio en segundo plano (macOS y Linux)
+
+Funciona igual en los dos sistemas (macOS usa launchd y Linux, `systemd --user`):
 
 ```bash
-./scripts/install-autostart.sh            # instala un LaunchAgent (arranca al iniciar sesión)
-./scripts/install-autostart.sh --remove   # lo quita
-tail -f ~/Library/Logs/hub-dashboard.log
+HUB_LAN=1 ./scripts/install-autostart.sh   # crea el servicio, lo arranca y activa el inicio automático
+./scripts/hub.sh start | stop | restart | status | logs
+./scripts/hub.sh autostart on | off        # arrancar o no al iniciar sesión
+./scripts/install-autostart.sh --remove    # desinstalar
 ```
+
+| | macOS | Linux |
+|---|---|---|
+| Servicio | `~/Library/LaunchAgents/local.hub.dashboard.plist` | `~/.config/systemd/user/hub-dashboard.service` |
+| Variables | dentro del plist | `~/.config/hub-dashboard.env` (permisos 600) |
+| Log | `~/Library/Logs/hub-dashboard.log` | `~/.local/state/hub-dashboard.log` |
+
+En Linux, el servicio arranca al iniciar sesión. Para que arranque aunque nadie inicie sesión:
+`sudo loginctl enable-linger "$USER"`.
+
+En macOS, no instales el proyecto dentro de `~/Documents`, `~/Desktop` ni `~/Downloads`: los servicios
+en segundo plano no tienen permiso para leer esas carpetas.
